@@ -207,7 +207,7 @@
    =================================================================== */
 const BUILT_IN = {
     provider: 'proxy',
-    proxyUrl: '',                 // <-- COLLE ICI l'URL de ton worker Cloudflare
+    proxyUrl: 'https://psc-mistral.cpebrulois.workers.dev',   // worker Cloudflare — clé Mistral cachée côté serveur
     model: 'mistral-small-latest'
 };
 const ADMIN = new URLSearchParams(location.search).has('admin') || location.hash === '#admin';
