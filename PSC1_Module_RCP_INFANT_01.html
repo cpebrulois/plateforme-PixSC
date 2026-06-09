@@ -1,0 +1,272 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSC - Module P4.03 : RCP Nourrisson</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #0066ff; --accent: #00a8ff; --dark: #0a0d1a; --darker: #050712; --glow: rgba(0, 102, 255, 0.4); }
+        body { font-family: 'Rajdhani', sans-serif; background: linear-gradient(135deg, var(--darker) 0%, #1a1a2e 100%); color: #fff; min-height: 100vh; padding: 20px; position: relative; overflow-x: hidden; }
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.3; }
+        .particle { position: absolute; width: 3px; height: 3px; background: var(--primary); border-radius: 50%; animation: float 8s infinite ease-in-out; }
+        @keyframes float { 0%, 100% { transform: translateY(0) translateX(0); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(-100vh) translateX(50px); opacity: 0; } }
+        .container { max-width: 1200px; margin: 0 auto; position: relative; z-index: 1; }
+        .music-controls { position: fixed; top: 20px; right: 20px; display: flex; align-items: center; gap: 10px; background: rgba(0, 0, 0, 0.6); padding: 10px 15px; border-radius: 50px; backdrop-filter: blur(10px); border: 1px solid rgba(0, 102, 255, 0.3); z-index: 1000; }
+        .music-btn { background: none; border: none; font-size: 1.5em; cursor: pointer; transition: transform 0.2s ease; }
+        .music-btn:hover { transform: scale(1.2); }
+        .volume-slider { width: 80px; height: 5px; background: rgba(255, 255, 255, 0.2); border-radius: 5px; outline: none; -webkit-appearance: none; }
+        .volume-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; background: var(--primary); border-radius: 50%; cursor: pointer; }
+        header { text-align: center; margin-bottom: 40px; padding: 30px; background: rgba(255, 255, 255, 0.02); border-radius: 15px; border: 1px solid rgba(0, 102, 255, 0.3); }
+        .module-badge { display: inline-block; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; padding: 8px 20px; border-radius: 20px; font-size: 0.9em; font-weight: 700; margin-bottom: 15px; }
+        h1 { font-family: 'Orbitron', monospace; font-size: 2.8em; font-weight: 900; margin-bottom: 15px; text-shadow: 0 0 20px var(--glow); }
+        .subtitle { font-size: 1.3em; color: #aabbcc; margin-bottom: 20px; }
+        .progress-bar { width: 100%; height: 8px; background: rgba(0, 0, 0, 0.3); border-radius: 10px; overflow: hidden; margin-top: 20px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); width: 0%; transition: width 0.5s ease; }
+        .section { background: rgba(255, 255, 255, 0.02); border-radius: 15px; padding: 30px; margin-bottom: 30px; border-left: 4px solid var(--primary); display: none; }
+        .section.active { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .section-title { font-family: 'Orbitron', monospace; font-size: 2em; margin-bottom: 20px; color: var(--primary); display: flex; align-items: center; gap: 15px; }
+        .theory-content { line-height: 1.8; font-size: 1.1em; }
+        .theory-content h3 { color: var(--accent); margin: 25px 0 15px 0; font-size: 1.4em; }
+        .theory-content p { margin-bottom: 15px; text-align: justify; }
+        .highlight-box { background: rgba(0, 102, 255, 0.1); border-left: 3px solid var(--primary); padding: 15px; margin: 20px 0; border-radius: 5px; }
+        .important-list { list-style: none; padding: 0; }
+        .important-list li { padding: 10px 0 10px 30px; position: relative; }
+        .important-list li::before { content: '🍼'; position: absolute; left: 0; }
+        .technique-box { background: rgba(0, 0, 0, 0.4); border-radius: 10px; padding: 20px; margin: 25px 0; border: 2px solid var(--accent); }
+        .danger-box { background: rgba(220, 20, 60, 0.15); border-left: 3px solid #dc143c; padding: 15px; margin: 20px 0; border-radius: 5px; }
+        .question-card { background: rgba(0, 0, 0, 0.3); border-radius: 10px; padding: 25px; margin-bottom: 25px; border: 1px solid rgba(0, 102, 255, 0.3); }
+        .question-text { font-size: 1.3em; margin-bottom: 20px; font-weight: 600; }
+        .options { display: flex; flex-direction: column; gap: 12px; }
+        .option { background: rgba(255, 255, 255, 0.05); padding: 15px; border-radius: 8px; cursor: pointer; transition: all 0.3s ease; border: 2px solid transparent; }
+        .option:hover { background: rgba(0, 102, 255, 0.1); border-color: var(--primary); transform: translateX(5px); }
+        .option.selected { background: rgba(0, 102, 255, 0.2); border-color: var(--accent); }
+        .option.correct { background: rgba(50, 205, 50, 0.2); border-color: #32cd32; }
+        .option.incorrect { background: rgba(220, 20, 60, 0.2); border-color: #dc143c; }
+        .scenario-card { background: rgba(0, 0, 0, 0.4); border-radius: 10px; padding: 25px; margin-bottom: 25px; border: 1px solid var(--primary); }
+        .scenario-title { font-size: 1.5em; color: var(--accent); margin-bottom: 15px; font-weight: 700; }
+        .scenario-text { font-size: 1.1em; line-height: 1.7; margin-bottom: 20px; font-style: italic; }
+        .btn { padding: 15px 30px; background: linear-gradient(135deg, var(--primary), var(--accent)); color: #fff; border: none; border-radius: 8px; font-size: 1.1em; font-weight: 700; cursor: pointer; transition: all 0.3s ease; font-family: 'Orbitron', monospace; }
+        .btn:hover { transform: scale(1.05); box-shadow: 0 0 25px var(--glow); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-secondary { background: rgba(255, 255, 255, 0.1); color: #fff; }
+        .btn-group { display: flex; gap: 15px; justify-content: center; margin-top: 30px; }
+        .results-panel { background: rgba(0, 0, 0, 0.4); border-radius: 15px; padding: 30px; text-align: center; border: 2px solid var(--primary); }
+        .score-display { font-size: 4em; font-family: 'Orbitron', monospace; font-weight: 900; color: var(--accent); margin: 20px 0; }
+        .code-display { background: rgba(0, 212, 255, 0.1); border: 2px solid #00d4ff; border-radius: 10px; padding: 20px; margin: 20px 0; font-family: 'Courier New', monospace; word-break: break-all; font-size: 0.9em; }
+        .nav-buttons { position: fixed; bottom: 20px; right: 20px; display: flex; gap: 10px; z-index: 100; }
+        .nav-btn { background: rgba(0, 102, 255, 0.8); padding: 12px 20px; border-radius: 25px; cursor: pointer; font-weight: 700; transition: all 0.3s ease; backdrop-filter: blur(10px); }
+        .nav-btn:hover { background: var(--primary); transform: scale(1.05); }
+        @media (max-width: 768px) { h1 { font-size: 2em; } .section-title { font-size: 1.5em; } .btn-group { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <audio id="bgMusic" loop><source src="music_cardiac.mp3" type="audio/mpeg"></audio>
+    <div class="particles" id="particles"></div>
+    <div class="music-controls">
+        <button class="music-btn" id="musicToggle" onclick="toggleMusic()">🔇</button>
+        <input type="range" class="volume-slider" id="volumeSlider" min="0" max="100" value="30" oninput="changeVolume(this.value)">
+    </div>
+    <div class="container">
+        <header>
+            <div class="module-badge">MODULE P4.03</div>
+            <h1>🍼 RCP NOURRISSON</h1>
+            <div class="subtitle">Nourrisson <1 an - 5 insufflations PUIS 15:2</div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </header>
+
+        <div class="section active" id="section-theory">
+            <div class="section-title"><span>📚</span><span>THÉORIE</span></div>
+            <div class="theory-content">
+                <div class="highlight-box"><strong>🎯 OBJECTIF :</strong> Maîtriser la RCP nourrisson avec ses DIFFÉRENCES MAJEURES.</div>
+
+                <h3>🍼 Définition nourrisson</h3>
+                <p>Un <strong>nourrisson</strong> = <strong>moins de 1 an</strong>. Au-dessus = enfant.</p>
+
+                <div class="danger-box"><strong>⚠️ DIFFÉRENCE MAJEURE :</strong> Le nourrisson débute par <strong>5 INSUFFLATIONS</strong> avant les compressions !</div>
+
+                <h3>🔍 Reconnaître arrêt cardiaque</h3>
+                <div class="technique-box">
+                    <ul class="important-list">
+                        <li><strong>Nourrisson INCONSCIENT</strong></li>
+                        <li><strong>NE RESPIRE PAS</strong> (ou gasp)</li>
+                    </ul>
+                    <p style="margin-top: 10px;">→ ARRÊT CARDIAQUE → RCP nourrisson immédiate !</p>
+                </div>
+
+                <h3>🫁 ÉTAPE 1 : 5 INSUFFLATIONS INITIALES</h3>
+                <div class="technique-box">
+                    <h4 style="color: var(--accent);">POURQUOI 5 INSUFFLATIONS D'ABORD ?</h4>
+                    <p>Chez le nourrisson, l'arrêt est souvent d'origine RESPIRATOIRE (étouffement, noyade). Oxygéner d'abord !</p>
+                    
+                    <h4 style="color: var(--accent); margin-top: 15px;">TECHNIQUE INSUFFLATIONS NOURRISSON</h4>
+                    <ul class="important-list">
+                        <li>Position tête NEUTRE (pas de bascule arrière !)</li>
+                        <li>Couvrir BOUCHE ET NEZ du nourrisson avec votre bouche</li>
+                        <li>Insuffler doucement (joues gonflées, petit volume)</li>
+                        <li>Durée : 1 seconde par insufflation</li>
+                        <li>Vérifier soulèvement thorax</li>
+                        <li><strong>Faire 5 insufflations au total</strong></li>
+                    </ul>
+                </div>
+
+                <h3>💪 ÉTAPE 2 : Compressions thoraciques</h3>
+                <div class="technique-box">
+                    <h4 style="color: var(--accent);">POSITION</h4>
+                    <ul class="important-list">
+                        <li>Nourrisson sur plan DUR (table, sol)</li>
+                        <li>Localiser : 1 travers de doigt SOUS la ligne inter-mamelons</li>
+                        <li>Utiliser <strong>2 DOIGTS</strong> (index + majeur) - PULPE des doigts</li>
+                    </ul>
+                    
+                    <h4 style="color: var(--accent); margin-top: 15px;">TECHNIQUE</h4>
+                    <ul class="important-list">
+                        <li><strong>PROFONDEUR :</strong> 4 cm (environ 1/3 thorax)</li>
+                        <li><strong>FRÉQUENCE :</strong> 100-120/min</li>
+                        <li>Bras tendu vertical</li>
+                        <li>Relâchement complet entre compressions</li>
+                        <li>Compter jusqu'à <strong>15</strong></li>
+                    </ul>
+                </div>
+
+                <h3>🔄 ÉTAPE 3 : Cycle 15:2</h3>
+                <div class="highlight-box">
+                    <strong>PROTOCOLE NOURRISSON :</strong><br><br>
+                    <strong>1.</strong> DÉBUTER par 5 insufflations<br>
+                    <strong>2.</strong> PUIS 15 compressions (2 doigts, 4 cm)<br>
+                    <strong>3.</strong> 2 insufflations (bouche+nez)<br>
+                    <strong>4.</strong> 15 compressions<br>
+                    <strong>5.</strong> 2 insufflations<br>
+                    <strong>6.</strong> Continuer cycles 15:2 jusqu'à secours
+                </div>
+
+                <h3>📞 Alerte</h3>
+                <ul class="important-list">
+                    <li>Si SEUL : Faire <strong>5 CYCLES (15:2)</strong> AVANT alerter (~1 min RCP)</li>
+                    <li>Si PLUSIEURS : Alerter immédiatement pendant RCP</li>
+                </ul>
+
+                <h3>⚠️ Tableau comparatif ADULTE / ENFANT / NOURRISSON</h3>
+                <div class="technique-box">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr style="background: rgba(0,102,255,0.2);">
+                            <th style="padding: 10px; text-align: left;">Critère</th>
+                            <th style="padding: 10px;">ADULTE</th>
+                            <th style="padding: 10px;">ENFANT</th>
+                            <th style="padding: 10px;"><strong>NOURRISSON</strong></th>
+                        </tr>
+                        <tr><td style="padding: 10px;">Âge</td><td style="padding: 10px;">>8 ans</td><td style="padding: 10px;">1-8 ans</td><td style="padding: 10px;"><strong><1 an</strong></td></tr>
+                        <tr><td style="padding: 10px;">Début</td><td style="padding: 10px;">30 compr.</td><td style="padding: 10px;">30 compr.</td><td style="padding: 10px;"><strong>5 insuff.</strong></td></tr>
+                        <tr><td style="padding: 10px;">Cycle</td><td style="padding: 10px;">30:2</td><td style="padding: 10px;">30:2</td><td style="padding: 10px;"><strong>15:2</strong></td></tr>
+                        <tr><td style="padding: 10px;">Outil</td><td style="padding: 10px;">2 mains</td><td style="padding: 10px;">1-2 mains</td><td style="padding: 10px;"><strong>2 doigts</strong></td></tr>
+                        <tr><td style="padding: 10px;">Profondeur</td><td style="padding: 10px;">5-6 cm</td><td style="padding: 10px;">5 cm</td><td style="padding: 10px;"><strong>4 cm</strong></td></tr>
+                        <tr><td style="padding: 10px;">Position tête</td><td style="padding: 10px;">Bascule</td><td style="padding: 10px;">Bascule</td><td style="padding: 10px;"><strong>NEUTRE</strong></td></tr>
+                        <tr><td style="padding: 10px;">Insufflations</td><td style="padding: 10px;">Bouche</td><td style="padding: 10px;">Bouche</td><td style="padding: 10px;"><strong>Bouche+nez</strong></td></tr>
+                    </table>
+                </div>
+
+                <div class="highlight-box">
+                    <strong>🔑 POINTS CLÉS NOURRISSON :</strong><br>
+                    ✅ <1 an = NOURRISSON<br>
+                    ✅ DÉBUTER 5 insufflations<br>
+                    ✅ PUIS cycles 15:2<br>
+                    ✅ 2 DOIGTS, 4 cm profondeur<br>
+                    ✅ Position tête NEUTRE<br>
+                    ✅ Insufflations bouche+nez<br>
+                    ✅ Si seul : 5 cycles avant alerter
+                </div>
+            </div>
+            <div class="btn-group"><button class="btn" onclick="nextSection()">QUIZ ➡️</button></div>
+        </div>
+
+        <div class="section" id="section-quiz">
+            <div class="section-title"><span>❓</span><span>QUIZ</span></div>
+            <div id="quizContainer"></div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="previousSection()">⬅️</button>
+                <button class="btn" id="btnValidateQuiz" onclick="validateQuiz()" disabled>VALIDER</button>
+            </div>
+        </div>
+
+        <div class="section" id="section-scenarios">
+            <div class="section-title"><span>🎬</span><span>SCÉNARIOS</span></div>
+            <div id="scenariosContainer"></div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="previousSection()">⬅️</button>
+                <button class="btn" id="btnValidateScenarios" onclick="validateScenarios()" disabled>VALIDER</button>
+            </div>
+        </div>
+
+        <div class="section" id="section-results">
+            <div class="section-title"><span>🏆</span><span>RÉSULTATS</span></div>
+            <div class="results-panel">
+                <h2>📊 SCORE</h2>
+                <div class="score-display" id="finalScore">0/200</div>
+                <div style="margin: 30px 0;">
+                    <p style="font-size: 1.2em; margin-bottom: 10px;">Quiz : <span id="quizScoreDisplay">0/100</span></p>
+                    <p style="font-size: 1.2em;">Scénarios : <span id="scenariosScoreDisplay">0/100</span></p>
+                </div>
+                <div id="certificationMessage"></div>
+                <div class="code-display" id="codeDisplay" style="display: none;">
+                    <strong>🔑 CODE :</strong><br>
+                    <span id="certificationCode" style="font-size: 1.1em; color: #00d4ff;"></span><br><br>
+                    <button class="btn" onclick="copyCode()">📋 COPIER</button>
+                </div>
+                <div class="btn-group" style="margin-top: 30px;">
+                    <button class="btn btn-secondary" onclick="restartModule()">🔄</button>
+                    <button class="btn" onclick="returnToHub()">🏠 HUB</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="nav-buttons"><div class="nav-btn" onclick="returnToHub()">🏠 HUB</div></div>
+
+    <script>
+        let currentSection=0,quizAnswers=[],scenarioAnswers=[],quizScore=0,scenariosScore=0;
+        const music=document.getElementById('bgMusic'),musicToggle=document.getElementById('musicToggle');
+        let isMusicPlaying=false;
+        function toggleMusic(){if(isMusicPlaying){music.pause();musicToggle.textContent='🔇';isMusicPlaying=false}else{music.play();musicToggle.textContent='🔊';isMusicPlaying=true}}
+        function changeVolume(v){music.volume=v/100}
+        document.body.addEventListener('click',()=>{if(!isMusicPlaying&&music.paused){music.play();musicToggle.textContent='🔊';isMusicPlaying=true}},{once:true});
+
+        const quizQuestions=[
+            {q:"Un nourrisson = moins de 1 an.",options:["Vrai","Faux"],correct:0,explanation:"VRAI ! <1 an = nourrisson."},
+            {q:"La RCP nourrisson DÉBUTE par :",options:["30 compressions","5 insufflations","15 compressions","2 insufflations"],correct:1,explanation:"5 INSUFFLATIONS d'abord (arrêt souvent respiratoire chez nourrisson)."},
+            {q:"Le cycle RCP nourrisson est :",options:["30:2","15:2","5:1","10:2"],correct:1,explanation:"15:2 (DIFFÉRENT adulte/enfant qui font 30:2)."},
+            {q:"Les compressions nourrisson utilisent :",options:["2 mains","1 main","2 doigts (pulpe)","Le poing"],correct:2,explanation:"2 DOIGTS (index+majeur) - pulpe des doigts."},
+            {q:"La profondeur compressions nourrisson est :",options:["5-6 cm","5 cm","4 cm","2 cm"],correct:2,explanation:"4 cm (environ 1/3 thorax)."},
+            {q:"La position de la tête nourrisson est :",options:["Bascule arrière","NEUTRE (pas de bascule)","Penché avant","N'importe"],correct:1,explanation:"Position NEUTRE ! Pas de bascule arrière (différent adulte/enfant)."},
+            {q:"Les insufflations nourrisson couvrent :",options:["Uniquement bouche","Uniquement nez","Bouche ET nez","Rien"],correct:2,explanation:"Couvrir BOUCHE ET NEZ avec votre bouche."},
+            {q:"Un bébé de 13 mois fait :",options:["RCP nourrisson","RCP enfant","RCP adulte","PLS"],correct:1,explanation:"13 mois = >1 an = ENFANT → RCP enfant 30:2."},
+            {q:"Si seul avec nourrisson en arrêt, je fais :",options:["Alerte immédiate","5 cycles 15:2 PUIS alerter","1 cycle puis alerter","J'attends"],correct:1,explanation:"5 cycles (~1 min) RCP PUIS alerter si seul."},
+            {q:"Les compressions se placent :",options:["Centre sternum","1 travers doigt SOUS ligne inter-mamelons","Sur le ventre","Sur les côtes"],correct:1,explanation:"1 travers doigt SOUS la ligne inter-mamelons (milieu sternum)."}
+        ];
+
+        const scenarios=[
+            {title:"Scénario 1 : Bébé 8 mois",text:"Bébé 8 mois inconscient, ne respire pas. Vous DÉBUTEZ par :",options:["30 compressions","5 insufflations bouche+nez position neutre","15 compressions","PLS"],correct:1,explanation:"Nourrisson → DÉBUTER 5 insufflations (bouche+nez, tête neutre) !"},
+            {title:"Scénario 2 : Après 5 insufflations",text:"Après les 5 insufflations initiales, vous faites :",options:["30 compressions","15 compressions 2 doigts 4cm","5 compressions","Alerter"],correct:1,explanation:"15 compressions (2 doigts, 4cm) puis 2 insuff → cycle 15:2."},
+            {title:"Scénario 3 : Bébé 14 mois",text:"Bébé 14 mois en arrêt. Protocole :",options:["RCP nourrisson (5 insuff + 15:2)","RCP enfant (30:2)","RCP adulte","Rien"],correct:1,explanation:"14 mois = >1 an = ENFANT → RCP enfant 30:2 !"}
+        ];
+
+        document.addEventListener('DOMContentLoaded',()=>{createParticles();generateQuiz();generateScenarios();updateProgress()});
+        function createParticles(){const c=document.getElementById('particles');for(let i=0;i<30;i++){const p=document.createElement('div');p.className='particle';p.style.left=Math.random()*100+'%';p.style.animationDelay=Math.random()*8+'s';p.style.animationDuration=(Math.random()*5+5)+'s';c.appendChild(p)}}
+        function generateQuiz(){const c=document.getElementById('quizContainer');quizQuestions.forEach((item,i)=>{const card=document.createElement('div');card.className='question-card';card.innerHTML=`<div class="question-text">${i+1}. ${item.q}</div><div class="options" id="options-${i}">${item.options.map((opt,j)=>`<div class="option" onclick="selectOption(${i},${j})">${opt}</div>`).join('')}</div><div id="explanation-${i}" style="display:none;margin-top:15px;padding:15px;background:rgba(0,212,255,0.1);border-radius:5px;"></div>`;c.appendChild(card)})}
+        function selectOption(qi,oi){const opts=document.getElementById(`options-${qi}`).querySelectorAll('.option');opts.forEach(o=>o.classList.remove('selected'));opts[oi].classList.add('selected');quizAnswers[qi]=oi;if(quizAnswers.filter(a=>a!==undefined).length===quizQuestions.length)document.getElementById('btnValidateQuiz').disabled=false}
+        function validateQuiz(){let score=0;quizQuestions.forEach((item,i)=>{const opts=document.getElementById(`options-${i}`).querySelectorAll('.option');const exp=document.getElementById(`explanation-${i}`);if(quizAnswers[i]===item.correct){score+=10;opts[quizAnswers[i]].classList.add('correct')}else{opts[quizAnswers[i]].classList.add('incorrect');opts[item.correct].classList.add('correct')}exp.innerHTML=`<strong>Explication :</strong> ${item.explanation}`;exp.style.display='block';opts.forEach(o=>o.style.pointerEvents='none')});quizScore=score;document.getElementById('btnValidateQuiz').disabled=true;setTimeout(()=>nextSection(),3000)}
+        function generateScenarios(){const c=document.getElementById('scenariosContainer');scenarios.forEach((item,i)=>{const card=document.createElement('div');card.className='scenario-card';card.innerHTML=`<div class="scenario-title">${item.title}</div><div class="scenario-text">"${item.text}"</div><div class="options" id="scenario-options-${i}">${item.options.map((opt,j)=>`<div class="option" onclick="selectScenario(${i},${j})">${opt}</div>`).join('')}</div><div id="scenario-explanation-${i}" style="display:none;margin-top:15px;padding:15px;background:rgba(0,212,255,0.1);border-radius:5px;"></div>`;c.appendChild(card)})}
+        function selectScenario(si,oi){const opts=document.getElementById(`scenario-options-${si}`).querySelectorAll('.option');opts.forEach(o=>o.classList.remove('selected'));opts[oi].classList.add('selected');scenarioAnswers[si]=oi;if(scenarioAnswers.filter(a=>a!==undefined).length===scenarios.length)document.getElementById('btnValidateScenarios').disabled=false}
+        function validateScenarios(){let score=0;scenarios.forEach((item,i)=>{const opts=document.getElementById(`scenario-options-${i}`).querySelectorAll('.option');const exp=document.getElementById(`scenario-explanation-${i}`);if(scenarioAnswers[i]===item.correct){score+=33.33;opts[scenarioAnswers[i]].classList.add('correct')}else{opts[scenarioAnswers[i]].classList.add('incorrect');opts[item.correct].classList.add('correct')}exp.innerHTML=`<strong>✅ Bonne réponse :</strong> ${item.explanation}`;exp.style.display='block';opts.forEach(o=>o.style.pointerEvents='none')});scenariosScore=Math.round(score);document.getElementById('btnValidateScenarios').disabled=true;setTimeout(()=>showResults(),3000)}
+        function showResults(){nextSection();const total=quizScore+scenariosScore;document.getElementById('finalScore').textContent=total+'/200';document.getElementById('quizScoreDisplay').textContent=quizScore+'/100';document.getElementById('scenariosScoreDisplay').textContent=scenariosScore+'/100';const msg=document.getElementById('certificationMessage');const codeDiv=document.getElementById('codeDisplay');if(total>=140){msg.innerHTML=`<h3 style="color:#32cd32;">🎉 FÉLICITATIONS !</h3><p style="font-size:1.2em;margin:15px 0;">Module validé !</p>`;const code=btoa(JSON.stringify({v:1,d:new Date().toISOString().split('T')[0],m:'RCP_INFANT_01',n:'Apprenant',s:total,q:Math.round((quizScore/100)*100),sc:Math.round((scenariosScore/100)*100),f:true}));document.getElementById('certificationCode').textContent=code;codeDiv.style.display='block'}else{msg.innerHTML=`<h3 style="color:#ffa500;">⚠️ INSUFFISANT</h3><p style="font-size:1.1em;margin:15px 0;">Requis : 140/200<br>Score : ${total}/200</p>`}}
+        function copyCode(){navigator.clipboard.writeText(document.getElementById('certificationCode').textContent);alert('✅ Copié !')}
+        function nextSection(){const s=document.querySelectorAll('.section');s[currentSection].classList.remove('active');currentSection++;s[currentSection].classList.add('active');updateProgress();window.scrollTo(0,0)}
+        function previousSection(){const s=document.querySelectorAll('.section');s[currentSection].classList.remove('active');currentSection--;s[currentSection].classList.add('active');updateProgress();window.scrollTo(0,0)}
+        function updateProgress(){document.getElementById('progressFill').style.width=((currentSection+1)/4)*100+'%'}
+        function restartModule(){location.reload()}
+        function returnToHub(){window.location.href='index.html'}
+    </script>
+<script src="../tts_accessibility.js?v=2026-03-11c" data-pvs-tts="1"></script>
+</body>
+</html>
+

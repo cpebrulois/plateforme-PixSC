@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PSC - Assistant Révision IA</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    :root{
+        --neon:#00d4ff; --gold:#ffd700; --violet:#7b2ff7;
+        --dark:#0a0a12; --darker:#050508;
+        --ok:#32cd32; --warn:#ff6b00; --err:#dc143c;
+    }
+    body{
+        font-family:'Rajdhani',sans-serif;
+        background:linear-gradient(135deg,var(--darker) 0%,#1a1a2e 100%);
+        color:#fff; min-height:100vh; padding:18px;
+    }
+    header{ text-align:center; margin-bottom:18px; }
+    h1{
+        font-family:'Orbitron',monospace; font-size:2.2em; font-weight:900;
+        background:linear-gradient(135deg,var(--violet),var(--neon));
+        -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text;
+        letter-spacing:2px;
+    }
+    .subtitle{ color:#8899aa; letter-spacing:1px; margin-top:4px; }
+    .topbar{ display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:12px; }
+    .topbar a, .topbar button{
+        text-decoration:none; border:none; cursor:pointer;
+        padding:9px 16px; border-radius:8px; font-weight:700; font-family:'Rajdhani',sans-serif; font-size:.95em;
+        transition:transform .2s ease;
+    }
+    .topbar a:hover, .topbar button:hover{ transform:translateY(-2px); }
+    .btn-hub{ background:linear-gradient(135deg,var(--neon),var(--gold)); color:#000; }
+    .btn-settings{ background:rgba(255,255,255,.08); color:#fff; border:1px solid rgba(255,255,255,.2)!important; }
+
+    .wrap{ max-width:960px; margin:0 auto; }
+
+    .status-bar{
+        display:flex; align-items:center; gap:10px; justify-content:center;
+        font-size:.9em; color:#aabbcc; margin:6px 0 14px; flex-wrap:wrap;
+    }
+    .dot{ width:10px; height:10px; border-radius:50%; background:#777; display:inline-block; }
+    .dot.ok{ background:var(--ok); box-shadow:0 0 8px var(--ok); }
+    .dot.load{ background:var(--gold); box-shadow:0 0 8px var(--gold); animation:pulse 1s infinite; }
+    .dot.err{ background:var(--err); }
+    @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.3} }
+
+    /* Settings */
+    .settings{
+        background:rgba(0,0,0,.35); border:1px solid rgba(123,47,247,.4);
+        border-radius:14px; padding:20px; margin-bottom:16px; display:none;
+    }
+    .settings.open{ display:block; }
+    .settings h3{ font-family:'Orbitron',monospace; color:var(--violet); margin-bottom:12px; font-size:1.05em; }
+    .field{ margin-bottom:12px; }
+    .field label{ display:block; font-size:.85em; color:#aabbcc; margin-bottom:5px; font-weight:600; }
+    .field input, .field select{
+        width:100%; padding:10px; border-radius:8px; color:#fff; font-size:.95em;
+        background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.18);
+    }
+    .field .hint{ font-size:.78em; color:#8899aa; margin-top:4px; }
+    .save-row{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+    .btn-save{ background:linear-gradient(135deg,var(--violet),var(--neon)); color:#fff; border:none; padding:10px 18px; border-radius:8px; font-weight:700; cursor:pointer; }
+    .sec-warn{
+        background:rgba(255,107,0,.12); border:1px solid var(--warn); color:#ffd2a8;
+        border-radius:8px; padding:10px 12px; font-size:.82em; margin-top:10px; line-height:1.45;
+    }
+
+    /* Chat */
+    .chat{
+        background:rgba(255,255,255,.02); border:1px solid rgba(0,212,255,.18);
+        border-radius:14px; padding:18px; min-height:340px;
+        max-height:60vh; overflow-y:auto; margin-bottom:14px;
+    }
+    .msg{ margin-bottom:16px; display:flex; gap:10px; align-items:flex-start; }
+    .msg .avatar{ width:34px; height:34px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:1.1em; }
+    .msg.user .avatar{ background:linear-gradient(135deg,var(--neon),var(--gold)); }
+    .msg.bot .avatar{ background:linear-gradient(135deg,var(--violet),var(--neon)); }
+    .msg .bubble{ background:rgba(255,255,255,.05); border-radius:10px; padding:12px 14px; line-height:1.55; font-size:1.02em; }
+    .msg.user .bubble{ background:rgba(0,212,255,.10); }
+    .msg .bubble p{ margin:0 0 8px; } .msg .bubble p:last-child{ margin:0; }
+    .msg .bubble strong{ color:var(--gold); }
+    .msg .bubble ul{ margin:6px 0 6px 18px; }
+    .sources{ margin-top:8px; font-size:.8em; color:#88a; }
+    .sources span{ display:inline-block; background:rgba(123,47,247,.18); border:1px solid rgba(123,47,247,.4); padding:2px 8px; border-radius:20px; margin:2px 4px 2px 0; }
+    .typing{ color:#8899aa; font-style:italic; }
+
+    .suggest{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
+    .chip{ background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.15); border-radius:20px; padding:6px 12px; font-size:.85em; cursor:pointer; transition:all .2s ease; }
+    .chip:hover{ background:rgba(0,212,255,.15); border-color:var(--neon); }
+
+    .composer{ display:flex; gap:10px; align-items:flex-end; }
+    .composer textarea{
+        flex:1; resize:none; min-height:52px; max-height:160px; padding:12px;
+        border-radius:10px; background:rgba(0,0,0,.4); border:1px solid rgba(255,255,255,.18);
+        color:#fff; font-family:'Rajdhani',sans-serif; font-size:1.02em;
+    }
+    .btn-send{ background:linear-gradient(135deg,var(--violet),var(--neon)); color:#fff; border:none; border-radius:10px; padding:0 22px; height:52px; font-weight:700; cursor:pointer; font-size:1em; }
+    .btn-send:disabled{ opacity:.5; cursor:not-allowed; }
+
+    .mode-row{ display:flex; gap:8px; margin-bottom:10px; flex-wrap:wrap; }
+    .mode-btn{ background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.15); color:#ccd; border-radius:8px; padding:7px 13px; cursor:pointer; font-size:.85em; font-weight:600; }
+    .mode-btn.active{ background:linear-gradient(135deg,var(--violet),var(--neon)); color:#fff; border-color:transparent; }
+
+    .footnote{ text-align:center; color:#66788a; font-size:.78em; margin-top:14px; line-height:1.5; }
+    a.inline{ color:var(--neon); }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <header>
+        <h1>🤖 ASSISTANT RÉVISION PSC</h1>
+        <div class="subtitle">Pose tes questions — l'IA répond à partir du contenu de la plateforme</div>
+        <div class="topbar">
+            <a class="btn-hub" href="index.html">← Retour au hub</a>
+            <button class="btn-settings" id="settingsBtn" style="display:none;" onclick="toggleSettings()">⚙️ Configuration IA</button>
+        </div>
+    </header>
+
+    <div class="status-bar">
+        <span class="dot load" id="idxDot"></span>
+        <span id="idxStatus">Indexation du contenu en cours…</span>
+    </div>
+
+    <!-- Paramètres -->
+    <div class="settings" id="settings">
+        <h3>⚙️ Configuration du moteur IA</h3>
+        <div class="field">
+            <label>Fournisseur</label>
+            <select id="provider" onchange="onProviderChange()">
+                <option value="proxy">🔒 Proxy sécurisé — clé cachée (recommandé)</option>
+                <option value="mistral">Mistral (clé dans le navigateur)</option>
+                <option value="openai">OpenAI / GPT (clé dans le navigateur)</option>
+                <option value="anthropic">Anthropic / Claude (clé dans le navigateur)</option>
+            </select>
+        </div>
+        <div class="field" id="proxyField">
+            <label>URL du proxy</label>
+            <input type="text" id="proxyUrl" placeholder="https://psc-mistral.ton-compte.workers.dev">
+            <div class="hint">L'adresse de ton Cloudflare Worker (voir <em>mistral-proxy-worker.js</em>). La clé Mistral reste <strong>cachée côté serveur</strong> — rien dans le navigateur.</div>
+        </div>
+        <div class="field">
+            <label>Modèle</label>
+            <input type="text" id="model" placeholder="ex : mistral-small-latest">
+            <div class="hint">Tu peux saisir n'importe quel identifiant de modèle proposé par ton fournisseur.</div>
+        </div>
+        <div class="field" id="keyField">
+            <label>Clé API</label>
+            <input type="password" id="apiKey" placeholder="Colle ta clé API ici">
+            <div class="hint">Stockée uniquement dans <em>ton</em> navigateur (localStorage). Jamais envoyée ailleurs qu'au fournisseur choisi.</div>
+        </div>
+        <div class="save-row">
+            <button class="btn-save" onclick="saveSettings()">💾 Enregistrer</button>
+            <span id="saveMsg" style="font-size:.85em; color:var(--ok);"></span>
+        </div>
+        <div class="sec-warn">
+            ⚠️ <strong>Sécurité :</strong> en mode « clé dans le navigateur », évite les ordinateurs partagés / publics et utilise une clé à quota limité.
+            Pour un usage en classe à grande échelle, prévois un petit proxy serveur (Cloudflare Workers / Vercel) qui garde la clé côté serveur — l'assistant est déjà prêt à l'accueillir.
+            Sans clé configurée, l'assistant fonctionne en mode <strong>recherche</strong> (il te montre les passages les plus pertinents du cours).
+        </div>
+    </div>
+
+    <!-- Modes -->
+    <div class="mode-row">
+        <button class="mode-btn active" data-mode="qa" onclick="setMode('qa')">💬 Question</button>
+        <button class="mode-btn" data-mode="explain" onclick="setMode('explain')">📖 Explique-moi</button>
+        <button class="mode-btn" data-mode="quiz" onclick="setMode('quiz')">❓ Quiz</button>
+    </div>
+
+    <!-- Suggestions -->
+    <div class="suggest" id="suggest"></div>
+
+    <!-- Chat -->
+    <div class="chat" id="chat"></div>
+
+    <!-- Composer -->
+    <div class="composer">
+        <textarea id="input" placeholder="Ex : Comment poser un garrot ? À quoi sert le DAE ? Quelle fréquence pour les compressions ?" onkeydown="onKey(event)"></textarea>
+        <button class="btn-send" id="sendBtn" onclick="onSend()">Envoyer</button>
+    </div>
+
+    <div class="footnote">
+        L'assistant ne remplace pas une formation certifiante encadrée par un formateur.
+        En cas d'urgence réelle, appelle le <strong>15</strong>, le <strong>18</strong> ou le <strong>112</strong>.
+    </div>
+</div>
+
+<script>
+/* ===================================================================
+   ASSISTANT DE RÉVISION PSC — RAG côté client + LLM (clé fournie)
+   - Indexe le hub + tous les modules (récupérés et nettoyés en HTML).
+   - Recherche les passages pertinents (TF-IDF léger).
+   - Envoie la question + le contexte au LLM choisi (OpenAI/Anthropic/Mistral).
+   - Repli "recherche" si aucune clé n'est configurée.
+   =================================================================== */
+
+/* ===================================================================
+   CONFIG INTÉGRÉE — à remplir par l'ADMINISTRATEUR avant de déployer
+   -------------------------------------------------------------------
+   proxyUrl : l'URL de ton Cloudflare Worker (voir mistral-proxy-worker.js).
+   Une fois rempli, l'assistant fonctionne pour TOUS les élèves, SANS qu'ils
+   voient ni touchent au paramétrage.
+   Le panneau de configuration n'apparaît qu'en MODE ADMIN :
+   ouvre cette page avec ?admin=1  (ex. assistant_PSC.html?admin=1).
+   =================================================================== */
+const BUILT_IN = {
+    provider: 'proxy',
+    proxyUrl: '',                 // <-- COLLE ICI l'URL de ton worker Cloudflare
+    model: 'mistral-small-latest'
+};
+const ADMIN = new URLSearchParams(location.search).has('admin') || location.hash === '#admin';
+
+/* ---- 1. Documents de la plateforme ----
+   Chaque module est tenté sous le nom "PSC_Module_X.html" PUIS "PSC1_Module_X.html"
+   afin de fonctionner AVANT et APRÈS le renommage des fichiers. */
+const MODULES = [
+    ["PROTECT_01", "P1.01 — Le Citoyen Sauveteur"],
+    ["PROTECT_02", "P1.02 — Protection & Dégagement"],
+    ["PROTECT_03", "P1.03 — Alerter Efficacement"],
+    ["OVA_01", "P2.01 — OVA Adulte & Enfant"],
+    ["OVA_02", "P2.02 — OVA Nourrisson"],
+    ["OVA_03", "P2.03 — Synthèse OVA"],
+    ["HEMORRHAGE_01", "P3.01 — Hémorragie Externe"],
+    ["HEMORRHAGE_02", "P3.02 — Le Garrot"],
+    ["UNCONSCIOUS_01", "P3.03 — Perte de Connaissance + PLS"],
+    ["HEMORRHAGE_UNCONS_SYNTH", "P3.04 — Synthèse Pilier 3"],
+    ["RCP_ADULT_01", "P4.01 — RCP Adulte"],
+    ["RCP_CHILD_01", "P4.02 — RCP Enfant"],
+    ["RCP_INFANT_01", "P4.03 — RCP Nourrisson"],
+    ["DAE_01", "P4.04 — Défibrillateur (DAE)"],
+    ["CARDIAC_SYNTH", "P4.05 — Synthèse Arrêt Cardiaque"]
+];
+const EXTRA_DOCS = [
+    { candidates:["index.html","index_PSC.html","index_PSC1.html"], title:"Hub PSC (accueil)" }
+];
+
+const FRENCH_STOPWORDS = new Set("au aux avec ce ces dans de des du elle en et eux il je la le les leur lui ma mais me meme mes moi mon ne nos notre nous on ou par pas pour qu que qui sa se ses son sur ta te tes toi ton tu un une vos votre vous c d j l a m n s t y est sont etre fait faire plus peu tres si tout tous cette cet aussi entre comme donc alors quand alors vers chez sans sous".split(/\s+/));
+
+let PASSAGES = [];   // { doc, heading, text, tokens, tf }
+let IDF = {};
+let INDEX_READY = false;
+
+/* ---- util : normalisation / tokenisation FR ---- */
+function deburr(s){ return s.normalize('NFD').replace(/[̀-ͯ]/g,''); }
+function tokenize(s){
+    return deburr((s||'').toLowerCase())
+        .replace(/[^a-z0-9\s]/g,' ')
+        .split(/\s+/)
+        .filter(w => w.length > 2 && !FRENCH_STOPWORDS.has(w));
+}
+
+/* ---- récupération + nettoyage HTML -> passages ---- */
+async function fetchFirstAvailable(candidates){
+    for (const url of candidates){
+        try{
+            const r = await fetch(url, { cache:'no-store' });
+            if (r.ok){ return await r.text(); }
+        }catch(e){ /* essaie le suivant */ }
+    }
+    return null;
+}
+
+function htmlToPassages(html, docTitle){
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    doc.querySelectorAll('script,style,noscript,svg').forEach(n => n.remove());
+    const out = [];
+    let heading = docTitle;
+    const els = doc.querySelectorAll('h1,h2,h3,h4,h5,h6,p,li,td,th');
+    els.forEach(el => {
+        const txt = (el.textContent || '').replace(/\s+/g,' ').trim();
+        if (!txt) return;
+        if (/^H[1-6]$/.test(el.tagName)){
+            heading = txt;
+            return;
+        }
+        if (txt.length < 25) return; // ignore le bruit très court
+        out.push({ doc:docTitle, heading, text:txt });
+    });
+    return out;
+}
+
+async function buildIndex(){
+    const docs = [];
+    MODULES.forEach(([id,title]) => docs.push({ candidates:[`PSC_Module_${id}.html`, `PSC1_Module_${id}.html`], title }));
+    EXTRA_DOCS.forEach(d => docs.push(d));
+
+    let loaded = 0;
+    for (const d of docs){
+        const html = await fetchFirstAvailable(d.candidates);
+        if (!html) continue;
+        loaded++;
+        htmlToPassages(html, d.title).forEach(p => PASSAGES.push(p));
+        setStatus('load', `Indexation… ${loaded}/${docs.length} documents`);
+    }
+
+    // pré-calcul tokens + tf + idf
+    const df = {};
+    PASSAGES.forEach(p => {
+        p.tokens = tokenize(p.heading + ' ' + p.text);
+        p.tf = {};
+        p.tokens.forEach(t => p.tf[t] = (p.tf[t]||0)+1);
+        Object.keys(p.tf).forEach(t => df[t] = (df[t]||0)+1);
+    });
+    const N = Math.max(PASSAGES.length, 1);
+    Object.keys(df).forEach(t => IDF[t] = Math.log(1 + N/df[t]));
+
+    INDEX_READY = true;
+    if (PASSAGES.length === 0){
+        setStatus('err', "Aucun contenu indexé. Sers le site via http(s) (GitHub Pages), pas en ouverture directe du fichier.");
+    } else {
+        setStatus('ok', `Prêt — ${PASSAGES.length} passages indexés depuis ${loaded} documents.`);
+    }
+}
+
+/* ---- retrieval ---- */
+function retrieve(query, k=6){
+    const qTokens = tokenize(query);
+    if (!qTokens.length) return [];
+    const qSet = {};
+    qTokens.forEach(t => qSet[t] = (qSet[t]||0)+1);
+    const scored = PASSAGES.map(p => {
+        let s = 0;
+        for (const t in qSet){
+            if (p.tf[t]){
+                const idf = IDF[t] || 0;
+                s += (p.tf[t] / p.tokens.length) * idf * idf;
+            }
+        }
+        // petit bonus si le terme est dans le titre/heading
+        const headTokens = tokenize(p.heading);
+        for (const t in qSet){ if (headTokens.includes(t)) s += 0.15; }
+        return { p, s };
+    }).filter(x => x.s > 0)
+      .sort((a,b) => b.s - a.s)
+      .slice(0, k);
+    return scored.map(x => x.p);
+}
+
+/* ===================================================================
+   LLM — appel selon le fournisseur
+   =================================================================== */
+function getSettings(){
+    if (ADMIN){
+        // L'admin peut surcharger la config intégrée depuis son navigateur (tests).
+        return {
+            provider: localStorage.getItem('psc_ai_provider') || BUILT_IN.provider,
+            model: localStorage.getItem('psc_ai_model') || BUILT_IN.model,
+            key: localStorage.getItem('psc_ai_key') || '',
+            proxyUrl: localStorage.getItem('psc_ai_proxy') || BUILT_IN.proxyUrl
+        };
+    }
+    // Élèves : configuration INTÉGRÉE uniquement — aucun accès au paramétrage.
+    return { provider: BUILT_IN.provider, model: BUILT_IN.model, key: '', proxyUrl: BUILT_IN.proxyUrl };
+}
+const DEFAULT_MODELS = { proxy:'mistral-small-latest', openai:'gpt-4o-mini', anthropic:'claude-3-5-sonnet-latest', mistral:'mistral-small-latest' };
+// L'assistant est "configuré" s'il peut appeler un modèle :
+//   - mode proxy : il faut une URL de proxy
+//   - autres     : il faut une clé API
+function isConfigured(){
+    const s = getSettings();
+    return s.provider === 'proxy' ? !!s.proxyUrl : !!s.key;
+}
+
+function buildSystemPrompt(){
+    return [
+        "Tu es un assistant pédagogique pour la formation PSC (Prévention et Secours Civiques).",
+        "Tu réponds en français, de façon claire, pédagogique et structurée.",
+        "Tu t'appuies EXCLUSIVEMENT sur le CONTEXTE fourni (extraits des modules de la plateforme).",
+        "Si l'information n'est pas dans le contexte, dis-le honnêtement et invite l'élève à consulter le module concerné — n'invente jamais de gestes ou de chiffres.",
+        "Rappelle, quand c'est pertinent, qu'en situation réelle il faut alerter le 15/18/112.",
+        "Sois précis sur les gestes, fréquences, rapports (ex : 30:2) tels qu'indiqués dans le contexte."
+    ].join(' ');
+}
+
+function buildContextBlock(passages){
+    return passages.map((p,i) =>
+        `[${i+1}] (Source : ${p.doc} — ${p.heading})\n${p.text}`
+    ).join('\n\n');
+}
+
+function buildUserPrompt(mode, query, passages){
+    const ctx = buildContextBlock(passages);
+    let instruction;
+    if (mode === 'explain'){
+        instruction = `Explique de façon pédagogique et structurée le sujet suivant, en t'appuyant sur le contexte : "${query}". Termine par 3 points clés à retenir.`;
+    } else if (mode === 'quiz'){
+        instruction = `À partir du contexte, génère un petit quiz de 5 questions sur "${query}" (QCM ou questions courtes), PUIS donne le corrigé détaillé en dessous.`;
+    } else {
+        instruction = `Réponds à la question suivante : "${query}".`;
+    }
+    return `CONTEXTE :\n${ctx}\n\n---\nCONSIGNE : ${instruction}`;
+}
+
+async function callLLM(mode, query, passages){
+    const { provider, model, key, proxyUrl } = getSettings();
+    const mdl = model || DEFAULT_MODELS[provider];
+    const system = buildSystemPrompt();
+    const user = buildUserPrompt(mode, query, passages);
+
+    // Mode proxy sécurisé : on parle au Cloudflare Worker, aucune clé côté navigateur.
+    if (provider === 'proxy'){
+        if (!proxyUrl) throw new Error("URL du proxy manquante (Configuration IA).");
+        const r = await fetch(proxyUrl, {
+            method:'POST',
+            headers:{ 'content-type':'application/json' },
+            body: JSON.stringify({
+                model: mdl,
+                messages:[{ role:'system', content:system }, { role:'user', content:user }],
+                temperature: 0.2
+            })
+        });
+        if (!r.ok) throw new Error('Proxy ' + r.status + ' : ' + (await r.text()).slice(0,300));
+        const j = await r.json();
+        return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '(réponse vide)';
+    }
+
+    if (provider === 'anthropic'){
+        const r = await fetch('https://api.anthropic.com/v1/messages', {
+            method:'POST',
+            headers:{
+                'content-type':'application/json',
+                'x-api-key': key,
+                'anthropic-version':'2023-06-01',
+                'anthropic-dangerous-direct-browser-access':'true'
+            },
+            body: JSON.stringify({
+                model: mdl, max_tokens: 1024, system,
+                messages:[{ role:'user', content:user }]
+            })
+        });
+        if (!r.ok) throw new Error('Anthropic ' + r.status + ' : ' + (await r.text()).slice(0,300));
+        const j = await r.json();
+        return (j.content && j.content[0] && j.content[0].text) || '(réponse vide)';
+    }
+
+    // OpenAI & Mistral partagent le même format "chat/completions"
+    const endpoint = provider === 'mistral'
+        ? 'https://api.mistral.ai/v1/chat/completions'
+        : 'https://api.openai.com/v1/chat/completions';
+    const r = await fetch(endpoint, {
+        method:'POST',
+        headers:{ 'content-type':'application/json', 'authorization':'Bearer ' + key },
+        body: JSON.stringify({
+            model: mdl,
+            messages:[{ role:'system', content:system }, { role:'user', content:user }],
+            temperature: 0.2
+        })
+    });
+    if (!r.ok) throw new Error((provider) + ' ' + r.status + ' : ' + (await r.text()).slice(0,300));
+    const j = await r.json();
+    return (j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content) || '(réponse vide)';
+}
+
+/* ===================================================================
+   UI
+   =================================================================== */
+let MODE = 'qa';
+const SUGGESTIONS = {
+    qa: ["Comment poser un garrot ?", "Quelle est la fréquence des compressions thoraciques ?", "Comment alerter les secours efficacement ?", "Quand utiliser un DAE ?"],
+    explain: ["la Position Latérale de Sécurité", "la chaîne de survie", "la désobstruction des voies aériennes", "le rôle du citoyen sauveteur"],
+    quiz: ["l'arrêt cardiaque", "les hémorragies", "l'obstruction des voies aériennes", "protéger et alerter"]
+};
+
+function setMode(m){
+    MODE = m;
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === m));
+    const ph = { qa:"Pose ta question…", explain:"Quel sujet veux-tu que je t'explique ?", quiz:"Sur quel thème veux-tu un quiz ?" };
+    document.getElementById('input').placeholder = ph[m];
+    renderSuggestions();
+}
+function renderSuggestions(){
+    const box = document.getElementById('suggest');
+    box.innerHTML = '';
+    (SUGGESTIONS[MODE]||[]).forEach(s => {
+        const c = document.createElement('div');
+        c.className = 'chip'; c.textContent = s;
+        c.onclick = () => { document.getElementById('input').value = s; onSend(); };
+        box.appendChild(c);
+    });
+}
+
+function setStatus(state, txt){
+    const dot = document.getElementById('idxDot');
+    dot.className = 'dot ' + (state==='ok'?'ok':state==='err'?'err':'load');
+    document.getElementById('idxStatus').textContent = txt;
+}
+
+function toggleSettings(){ document.getElementById('settings').classList.toggle('open'); }
+function onProviderChange(){
+    const p = document.getElementById('provider').value;
+    const m = document.getElementById('model');
+    if (!m.value) m.value = DEFAULT_MODELS[p];
+    // Affiche le champ pertinent : URL de proxy (mode proxy) OU clé API (autres)
+    const isProxy = (p === 'proxy');
+    const proxyField = document.getElementById('proxyField');
+    const keyField = document.getElementById('keyField');
+    if (proxyField) proxyField.style.display = isProxy ? 'block' : 'none';
+    if (keyField) keyField.style.display = isProxy ? 'none' : 'block';
+}
+function saveSettings(){
+    localStorage.setItem('psc_ai_provider', document.getElementById('provider').value);
+    localStorage.setItem('psc_ai_model', document.getElementById('model').value.trim());
+    localStorage.setItem('psc_ai_key', document.getElementById('apiKey').value.trim());
+    localStorage.setItem('psc_ai_proxy', document.getElementById('proxyUrl').value.trim());
+    const m = document.getElementById('saveMsg');
+    m.textContent = '✅ Enregistré';
+    setTimeout(()=> m.textContent='', 2500);
+}
+function loadSettingsIntoForm(){
+    const s = getSettings();
+    document.getElementById('provider').value = s.provider;
+    document.getElementById('model').value = s.model || DEFAULT_MODELS[s.provider];
+    document.getElementById('apiKey').value = s.key;
+    document.getElementById('proxyUrl').value = s.proxyUrl;
+    onProviderChange();
+}
+
+function escapeHtml(s){ return s.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])); }
+function mdLite(s){
+    // mini-rendu : **gras**, listes "- ", paragraphes
+    let h = escapeHtml(s);
+    h = h.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    const lines = h.split('\n');
+    let html = '', inList = false;
+    for (let line of lines){
+        if (/^\s*[-*]\s+/.test(line)){
+            if (!inList){ html += '<ul>'; inList = true; }
+            html += '<li>' + line.replace(/^\s*[-*]\s+/, '') + '</li>';
+        } else {
+            if (inList){ html += '</ul>'; inList = false; }
+            if (line.trim()) html += '<p>' + line + '</p>';
+        }
+    }
+    if (inList) html += '</ul>';
+    return html;
+}
+
+function addMessage(role, htmlContent, sources){
+    const chat = document.getElementById('chat');
+    const wrap = document.createElement('div');
+    wrap.className = 'msg ' + role;
+    let srcHtml = '';
+    if (sources && sources.length){
+        const uniq = [...new Set(sources.map(p => p.doc))];
+        srcHtml = '<div class="sources">📚 Sources : ' + uniq.map(d => '<span>'+escapeHtml(d)+'</span>').join('') + '</div>';
+    }
+    wrap.innerHTML = `<div class="avatar">${role==='user'?'🧑':'🤖'}</div>
+        <div class="bubble">${htmlContent}${srcHtml}</div>`;
+    chat.appendChild(wrap);
+    chat.scrollTop = chat.scrollHeight;
+    return wrap;
+}
+
+function renderSearchFallback(passages){
+    if (!passages.length) return "<p>Je n'ai trouvé aucun passage correspondant dans le cours. Reformule ta question avec d'autres mots-clés.</p>";
+    let h = "<p><strong>Mode recherche</strong> (IA non configurée) — voici les passages les plus pertinents du cours :</p>";
+    passages.slice(0,4).forEach(p => {
+        h += `<p>• <strong>${escapeHtml(p.doc)}</strong> — ${escapeHtml(p.heading)}<br>${escapeHtml(p.text.slice(0,360))}${p.text.length>360?'…':''}</p>`;
+    });
+    h += "<p style='color:#88a'>👉 Configure l'IA (bouton <em>Configuration IA</em>) — proxy sécurisé ou clé API — pour des réponses rédigées et synthétisées.</p>";
+    return h;
+}
+
+let BUSY = false;
+async function onSend(){
+    const inp = document.getElementById('input');
+    const q = inp.value.trim();
+    if (!q || BUSY) return;
+    if (!INDEX_READY){ addMessage('bot', "<p>⏳ Le contenu est encore en cours d'indexation, réessaie dans un instant.</p>"); return; }
+
+    addMessage('user', '<p>'+escapeHtml(q)+'</p>');
+    inp.value = '';
+    BUSY = true; document.getElementById('sendBtn').disabled = true;
+
+    const passages = retrieve(q, 6);
+    const thinking = addMessage('bot', '<p class="typing">Recherche dans le cours puis rédaction…</p>');
+
+    try{
+        if (!isConfigured()){
+            thinking.querySelector('.bubble').innerHTML = renderSearchFallback(passages);
+        } else {
+            const answer = await callLLM(MODE, q, passages);
+            thinking.querySelector('.bubble').innerHTML = mdLite(answer) +
+                (passages.length ? '<div class="sources">📚 Sources : ' +
+                    [...new Set(passages.map(p=>p.doc))].map(d=>'<span>'+escapeHtml(d)+'</span>').join('') + '</div>' : '');
+        }
+    }catch(e){
+        thinking.querySelector('.bubble').innerHTML =
+            "<p>❌ Erreur lors de l'appel au modèle :</p><p style='color:#ff9a9a'>"+escapeHtml(String(e.message||e))+"</p>" +
+            "<p style='color:#88a'>Vérifie ta clé API, le nom du modèle et ton quota dans <em>Configuration IA</em>. En attendant, voici les passages utiles :</p>" +
+            renderSearchFallback(passages);
+    }finally{
+        BUSY = false; document.getElementById('sendBtn').disabled = false;
+        document.getElementById('chat').scrollTop = document.getElementById('chat').scrollHeight;
+    }
+}
+
+function onKey(e){ if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); onSend(); } }
+
+/* init */
+document.addEventListener('DOMContentLoaded', () => {
+    // Le paramétrage n'est visible qu'en mode admin (?admin=1)
+    if (ADMIN){
+        const b = document.getElementById('settingsBtn');
+        if (b) b.style.display = 'inline-block';
+        loadSettingsIntoForm();
+    }
+    renderSuggestions();
+    addMessage('bot', "<p>Bonjour 👋 Je suis ton assistant de révision PSC. Je connais le contenu de tous les modules de la plateforme.</p><p>Pose-moi une question, demande une explication, ou génère un quiz. Configure ta clé API (bouton ⚙️) pour des réponses rédigées — sinon je te montre les passages du cours.</p>");
+    buildIndex();
+});
+</script>
+</body>
+</html>

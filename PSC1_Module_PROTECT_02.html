@@ -1,0 +1,927 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PSC - Module P1.02 : Protection & Dégagement</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #ff6b00;
+            --accent: #ffa500;
+            --dark: #2a1510;
+            --darker: #1a0d08;
+            --glow: rgba(255, 107, 0, 0.4);
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, #1a1a2e 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: float 8s infinite ease-in-out;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 107, 0, 0.3);
+        }
+
+        .module-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #000;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 2.8em;
+            font-weight: 900;
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px var(--glow);
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            color: #aabbcc;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 4px solid var(--primary);
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 2em;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theory-content {
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+
+        .theory-content h3 {
+            color: var(--accent);
+            margin: 25px 0 15px 0;
+            font-size: 1.4em;
+        }
+
+        .theory-content p {
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .highlight-box {
+            background: rgba(255, 107, 0, 0.1);
+            border-left: 3px solid var(--primary);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .important-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .important-list li {
+            padding: 10px 0 10px 30px;
+            position: relative;
+        }
+
+        .important-list li::before {
+            content: '⚠️';
+            position: absolute;
+            left: 0;
+        }
+
+        .danger-box {
+            background: rgba(220, 20, 60, 0.15);
+            border-left: 3px solid #dc143c;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .question-card {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255, 107, 0, 0.3);
+        }
+
+        .question-text {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .option:hover {
+            background: rgba(255, 107, 0, 0.1);
+            border-color: var(--primary);
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            background: rgba(255, 107, 0, 0.2);
+            border-color: var(--accent);
+        }
+
+        .option.correct {
+            background: rgba(50, 205, 50, 0.2);
+            border-color: #32cd32;
+        }
+
+        .option.incorrect {
+            background: rgba(220, 20, 60, 0.2);
+            border-color: #dc143c;
+        }
+
+        .scenario-card {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid var(--primary);
+        }
+
+        .scenario-title {
+            font-size: 1.5em;
+            color: var(--accent);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .scenario-text {
+            font-size: 1.1em;
+            line-height: 1.7;
+            margin-bottom: 20px;
+            font-style: italic;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #000;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Orbitron', monospace;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 25px var(--glow);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .results-panel {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            border: 2px solid var(--primary);
+        }
+
+        .score-display {
+            font-size: 4em;
+            font-family: 'Orbitron', monospace;
+            font-weight: 900;
+            color: var(--accent);
+            margin: 20px 0;
+        }
+
+        .code-display {
+            background: rgba(0, 212, 255, 0.1);
+            border: 2px solid #00d4ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            font-size: 0.9em;
+        }
+
+        .nav-buttons {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 100;
+        }
+
+        .nav-btn {
+            background: rgba(255, 107, 0, 0.8);
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-btn:hover {
+            background: var(--primary);
+            transform: scale(1.05);
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2em; }
+            .section-title { font-size: 1.5em; }
+            .btn-group { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        
+        <header>
+            <div class="module-badge">MODULE P1.02</div>
+            <h1>🛡️ PROTECTION & DÉGAGEMENT</h1>
+            <div class="subtitle">Protéger la victime, supprimer le danger, dégager d'urgence</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+        </header>
+
+        <!-- Section 1 : Théorie -->
+        <div class="section active" id="section-theory">
+            <div class="section-title">
+                <span>📚</span>
+                <span>PARTIE THÉORIQUE</span>
+            </div>
+            
+            <div class="theory-content">
+                
+                <div class="highlight-box">
+                    <strong>🎯 OBJECTIF DU MODULE :</strong><br>
+                    Apprendre à protéger une victime exposée à un danger et savoir réaliser un dégagement d'urgence si nécessaire.
+                </div>
+
+                <h3>🛡️ Protection d'une personne exposée à un danger</h3>
+                <p>
+                    Une victime ou toute autre personne menacée par un danger doit en être protégée, notamment du <strong>suraccident</strong>. En tant que sauveteur, lorsque vous pouvez agir <strong>sans risque pour votre propre sécurité</strong>, vous devez <strong>immédiatement supprimer ou écarter le danger</strong> de façon permanente.
+                </p>
+
+                <div class="danger-box">
+                    <strong>⚠️ RÈGLE D'OR :</strong><br>
+                    VOTRE SÉCURITÉ PRIME SUR TOUT ! Un sauveteur mort ou blessé ne peut plus aider personne.
+                </div>
+
+                <p>
+                    Si nécessaire, cette première mesure est complétée en <strong>délimitant clairement et largement la zone de danger</strong>, de façon visible, afin d'éviter toute intrusion. Utilisez tous les moyens matériels à disposition ainsi que le concours des personnes aptes aux alentours.
+                </p>
+
+                <h3>🚨 Exemples de protection</h3>
+                <ul class="important-list">
+                    <li><strong>Accident de la route</strong> : Baliser avec triangle, feux de détresse, faire reculer les témoins</li>
+                    <li><strong>Incendie</strong> : Éloigner la victime des flammes, couper l'alimentation électrique/gaz</li>
+                    <li><strong>Électrocution</strong> : Couper le courant AVANT de toucher la victime</li>
+                    <li><strong>Gaz toxique</strong> : Aérer, évacuer, ne pas allumer de flamme</li>
+                    <li><strong>Foule</strong> : Créer un périmètre de sécurité, demander du recul</li>
+                </ul>
+
+                <h3>🏃 Dégagement d'urgence d'une victime</h3>
+                <p>
+                    Lorsque la victime ne peut se soustraire <strong>d'elle-même</strong> à un danger réel, immédiat et non contrôlable, un dégagement d'urgence peut être alors réalisé par le sauveteur.
+                </p>
+
+                <div class="danger-box">
+                    <strong>🚨 ATTENTION :</strong><br>
+                    Cette manœuvre peut être DANGEREUSE pour la victime ou vous-même. Elle doit donc rester <strong>EXCEPTIONNELLE</strong>.
+                </div>
+
+                <p>
+                    Le dégagement d'urgence de la victime doit alors permettre de placer celle-ci dans un endroit <strong>suffisamment éloigné du danger et de ses conséquences</strong>.
+                </p>
+
+                <h3>📋 Conditions du dégagement d'urgence</h3>
+                <p>
+                    Aucune technique n'est imposée lors de la réalisation d'un dégagement d'urgence. Toutefois, le sauveteur s'engage par le cheminement le plus sûr et le plus rapide <strong>SEULEMENT SI</strong> :
+                </p>
+                <ul class="important-list">
+                    <li>La victime est VISIBLE</li>
+                    <li>La victime est FACILE à atteindre</li>
+                    <li>RIEN ne gêne son dégagement</li>
+                </ul>
+
+                <p>
+                    Il assure son extraction <strong>en fonction de ses propres capacités</strong>. Ne vous mettez PAS en danger !
+                </p>
+
+                <h3>🔫 Devant une attaque terroriste ou une situation de violence</h3>
+                <p>
+                    Devant une attaque terroriste ou une situation de violence, le sauveteur tentera d'appliquer les consignes nationales édictées par le ministère de l'Intérieur :
+                </p>
+
+                <div class="highlight-box">
+                    <strong>🎯 RÉAGIR EN CAS D'ATTAQUE TERRORISTE :</strong><br><br>
+                    <strong>1. S'ÉCHAPPER</strong> sans risque si possible<br>
+                    <strong>2. SE CACHER</strong> et se barricader si c'est impossible<br>
+                    <strong>3. ALERTER</strong> une fois caché ou en sécurité (où, qui, quoi)<br>
+                    <strong>4. SE TAIRE</strong> (téléphone en silencieux)<br>
+                    <strong>5. RÉSISTER</strong> si votre vie est en danger immédiat
+                </div>
+
+                <h3>🦠 En période épidémique de maladie à transmission respiratoire</h3>
+                <p>
+                    Le sauveteur doit appliquer les <strong>mesures barrières, de distance physique et d'isolement</strong> pour se protéger et protéger l'entourage :
+                </p>
+                <ul class="important-list">
+                    <li>Demander aux proches et témoins de respecter les mesures barrières et de distance</li>
+                    <li>Demander à la victime de s'isoler si possible dans une pièce séparée</li>
+                    <li>Demander à la victime de porter un masque (retirer si gêne respiratoire)</li>
+                    <li>Garder ses distances avec la ou les personnes malades</li>
+                    <li>Faire réaliser les gestes par la victime sur elle-même si elle le peut</li>
+                    <li>Se protéger avec un masque si approche nécessaire</li>
+                    <li>Ne pas se toucher les yeux, nez, bouche et visage</li>
+                    <li><strong>À la fin :</strong> se laver les mains à l'eau et au savon ou utiliser un gel hydroalcoolique</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <strong>🔑 POINTS CLÉS À RETENIR :</strong><br>
+                    ✅ Votre sécurité PRIME sur tout<br>
+                    ✅ Supprimer ou écarter le danger de façon PERMANENTE<br>
+                    ✅ Dégagement d'urgence = EXCEPTIONNEL<br>
+                    ✅ En cas d'attaque : S'échapper → Se cacher → Alerter<br>
+                    ✅ Épidémie : Distance, masque, lavage des mains
+                </div>
+
+            </div>
+
+            <div class="btn-group">
+                <button class="btn" onclick="nextSection()">PASSER AU QUIZ ➡️</button>
+            </div>
+        </div>
+
+        <!-- Section 2 : Quiz -->
+        <div class="section" id="section-quiz">
+            <div class="section-title">
+                <span>❓</span>
+                <span>QUIZ DE CONNAISSANCES</span>
+            </div>
+
+            <div id="quizContainer"></div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="previousSection()">⬅️ RETOUR</button>
+                <button class="btn" id="btnValidateQuiz" onclick="validateQuiz()" disabled>VALIDER LE QUIZ</button>
+            </div>
+        </div>
+
+        <!-- Section 3 : Scénarios -->
+        <div class="section" id="section-scenarios">
+            <div class="section-title">
+                <span>🎬</span>
+                <span>SCÉNARIOS PRATIQUES</span>
+            </div>
+
+            <div id="scenariosContainer"></div>
+
+            <div class="btn-group">
+                <button class="btn btn-secondary" onclick="previousSection()">⬅️ RETOUR</button>
+                <button class="btn" id="btnValidateScenarios" onclick="validateScenarios()" disabled>VALIDER LES SCÉNARIOS</button>
+            </div>
+        </div>
+
+        <!-- Section 4 : Résultats -->
+        <div class="section" id="section-results">
+            <div class="section-title">
+                <span>🏆</span>
+                <span>RÉSULTATS & CERTIFICATION</span>
+            </div>
+
+            <div class="results-panel">
+                <h2>📊 VOTRE SCORE FINAL</h2>
+                <div class="score-display" id="finalScore">0/200</div>
+                
+                <div style="margin: 30px 0;">
+                    <p style="font-size: 1.2em; margin-bottom: 10px;">Quiz : <span id="quizScoreDisplay">0/100</span></p>
+                    <p style="font-size: 1.2em;">Scénarios : <span id="scenariosScoreDisplay">0/100</span></p>
+                </div>
+
+                <div id="certificationMessage"></div>
+
+                <div class="code-display" id="codeDisplay" style="display: none;">
+                    <strong>🔑 CODE DE CERTIFICATION :</strong><br>
+                    <span id="certificationCode" style="font-size: 1.1em; color: #00d4ff;"></span><br><br>
+                    <button class="btn" onclick="copyCode()">📋 COPIER LE CODE</button>
+                </div>
+
+                <div class="btn-group" style="margin-top: 30px;">
+                    <button class="btn btn-secondary" onclick="restartModule()">🔄 RECOMMENCER</button>
+                    <button class="btn" onclick="returnToHub()">🏠 RETOUR HUB</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="nav-buttons">
+        <div class="nav-btn" onclick="returnToHub()">🏠 HUB</div>
+    </div>
+
+    <script>
+        let currentSection = 0;
+        let quizAnswers = [];
+        let scenarioAnswers = [];
+        let quizScore = 0;
+        let scenariosScore = 0;
+
+        const quizQuestions = [
+            {
+                q: "La sécurité du sauveteur prime sur celle de la victime.",
+                options: ["Vrai", "Faux"],
+                correct: 0,
+                explanation: "VRAI ! Un sauveteur mort ou blessé ne peut plus aider personne. Votre sécurité est la priorité absolue."
+            },
+            {
+                q: "Le dégagement d'urgence doit être réalisé systématiquement pour toute victime.",
+                options: ["Vrai", "Faux"],
+                correct: 1,
+                explanation: "FAUX ! Le dégagement d'urgence est EXCEPTIONNEL et ne se fait que si le danger est réel, immédiat et non contrôlable."
+            },
+            {
+                q: "Avant de toucher une victime d'électrocution, vous devez :",
+                options: [
+                    "La tirer immédiatement",
+                    "Couper le courant",
+                    "Appeler les secours d'abord",
+                    "Attendre qu'elle lâche le fil"
+                ],
+                correct: 1,
+                explanation: "Vous devez COUPER LE COURANT avant toute chose. Toucher la victime avant = vous risquez l'électrocution aussi."
+            },
+            {
+                q: "Pour délimiter une zone de danger sur une route, vous pouvez utiliser :",
+                options: [
+                    "Triangle de signalisation",
+                    "Feux de détresse",
+                    "Témoins pour faire reculer les voitures",
+                    "Toutes ces réponses"
+                ],
+                correct: 3,
+                explanation: "TOUTES ces réponses ! Utilisez TOUS les moyens à disposition pour créer une zone de sécurité visible."
+            },
+            {
+                q: "En cas d'attaque terroriste, la consigne est :",
+                options: [
+                    "Courir vers la sortie immédiatement",
+                    "S'échapper si possible, sinon se cacher et alerter",
+                    "Affronter l'agresseur",
+                    "Prendre des photos"
+                ],
+                correct: 1,
+                explanation: "S'ÉCHAPPER si possible sans risque, sinon SE CACHER et se barricader, puis ALERTER une fois en sécurité."
+            },
+            {
+                q: "Un dégagement d'urgence n'est justifié que si :",
+                options: [
+                    "La victime le demande",
+                    "Le danger est réel, immédiat et non contrôlable",
+                    "Les secours tardent à arriver",
+                    "Il y a des témoins"
+                ],
+                correct: 1,
+                explanation: "Le dégagement d'urgence est justifié UNIQUEMENT si le danger est réel, immédiat et non contrôlable."
+            },
+            {
+                q: "En période épidémique, vous devez :",
+                options: [
+                    "Ne jamais approcher la victime",
+                    "Porter un masque et respecter les distances",
+                    "Refuser d'intervenir",
+                    "Intervenir normalement"
+                ],
+                correct: 1,
+                explanation: "Porter un masque, respecter les distances, laisser la victime se gérer si possible, et se laver les mains après."
+            },
+            {
+                q: "Lors d'un dégagement d'urgence, aucune technique n'est imposée.",
+                options: ["Vrai", "Faux"],
+                correct: 0,
+                explanation: "VRAI ! Vous utilisez la technique adaptée à vos capacités et à la situation. L'important est de dégager la victime du danger."
+            },
+            {
+                q: "Face à un incendie, vous devez :",
+                options: [
+                    "Éloigner la victime des flammes",
+                    "Couper l'alimentation si possible",
+                    "Alerter les secours",
+                    "Toutes ces réponses"
+                ],
+                correct: 3,
+                explanation: "TOUTES ces réponses ! Éloigner du danger, couper l'alimentation (gaz/électricité), et alerter."
+            },
+            {
+                q: "Si la victime est visible, facile à atteindre et rien ne gêne son dégagement :",
+                options: [
+                    "Vous pouvez tenter un dégagement d'urgence",
+                    "Vous devez attendre les secours",
+                    "Vous devez appeler un témoin",
+                    "Vous ne faites rien"
+                ],
+                correct: 0,
+                explanation: "Si ces 3 conditions sont réunies ET le danger immédiat, vous POUVEZ tenter un dégagement selon vos capacités."
+            }
+        ];
+
+        const scenarios = [
+            {
+                title: "Scénario 1 : Incendie dans une maison",
+                text: "Vous arrivez devant une maison en feu. Une victime crie à l'intérieur qu'elle ne peut pas sortir. Que faites-vous ?",
+                options: [
+                    "Je rentre immédiatement pour la sauver",
+                    "J'alerte les pompiers et j'attends leur arrivée",
+                    "J'entre seulement si je vois un chemin sûr et court",
+                    "Je casse une fenêtre pour créer un passage"
+                ],
+                correct: 1,
+                explanation: "ALERTER LES POMPIERS ! Entrer dans une maison en feu sans équipement = suicide. Les pompiers sont formés et équipés pour cela."
+            },
+            {
+                title: "Scénario 2 : Électrocution",
+                text: "Un électricien est en arrêt cardiaque après une électrocution. Le câble est encore sous tension. Que faites-vous en PREMIER ?",
+                options: [
+                    "Je commence immédiatement la RCP",
+                    "Je coupe le courant au disjoncteur",
+                    "J'appelle les secours",
+                    "J'écarte le câble avec un bâton en bois"
+                ],
+                correct: 1,
+                explanation: "COUPER LE COURANT d'abord ! Tant que le courant est présent, vous risquez l'électrocution en touchant la victime."
+            },
+            {
+                title: "Scénario 3 : Attaque au couteau dans le métro",
+                text: "Vous êtes dans un wagon de métro. Un individu menace les passagers avec un couteau. Quelle est la PREMIÈRE action ?",
+                options: [
+                    "Tenter de maîtriser l'agresseur",
+                    "S'échapper du wagon si possible",
+                    "Filmer la scène pour les preuves",
+                    "Négocier avec l'agresseur"
+                ],
+                correct: 1,
+                explanation: "S'ÉCHAPPER si possible ! Votre vie prime. Si impossible, se cacher et se barricader, puis alerter."
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            generateQuiz();
+            generateScenarios();
+            updateProgress();
+        });
+
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 30; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 8 + 's';
+                particle.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        function generateQuiz() {
+            const container = document.getElementById('quizContainer');
+            quizQuestions.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                card.innerHTML = `
+                    <div class="question-text">${index + 1}. ${item.q}</div>
+                    <div class="options" id="options-${index}">
+                        ${item.options.map((opt, i) => `
+                            <div class="option" onclick="selectOption(${index}, ${i})">
+                                ${opt}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div id="explanation-${index}" style="display: none; margin-top: 15px; padding: 15px; background: rgba(0,212,255,0.1); border-radius: 5px;"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectOption(questionIndex, optionIndex) {
+            const optionsDiv = document.getElementById(`options-${questionIndex}`);
+            const options = optionsDiv.querySelectorAll('.option');
+            
+            options.forEach(opt => opt.classList.remove('selected'));
+            options[optionIndex].classList.add('selected');
+            
+            quizAnswers[questionIndex] = optionIndex;
+            
+            if (quizAnswers.filter(a => a !== undefined).length === quizQuestions.length) {
+                document.getElementById('btnValidateQuiz').disabled = false;
+            }
+        }
+
+        function validateQuiz() {
+            let score = 0;
+            quizQuestions.forEach((item, index) => {
+                const optionsDiv = document.getElementById(`options-${index}`);
+                const options = optionsDiv.querySelectorAll('.option');
+                const explanationDiv = document.getElementById(`explanation-${index}`);
+                
+                if (quizAnswers[index] === item.correct) {
+                    score += 10;
+                    options[quizAnswers[index]].classList.add('correct');
+                } else {
+                    options[quizAnswers[index]].classList.add('incorrect');
+                    options[item.correct].classList.add('correct');
+                }
+                
+                explanationDiv.innerHTML = `<strong>Explication :</strong> ${item.explanation}`;
+                explanationDiv.style.display = 'block';
+                
+                options.forEach(opt => opt.style.pointerEvents = 'none');
+            });
+            
+            quizScore = score;
+            document.getElementById('btnValidateQuiz').disabled = true;
+            
+            setTimeout(() => {
+                nextSection();
+            }, 3000);
+        }
+
+        function generateScenarios() {
+            const container = document.getElementById('scenariosContainer');
+            scenarios.forEach((item, index) => {
+                const card = document.createElement('div');
+                card.className = 'scenario-card';
+                card.innerHTML = `
+                    <div class="scenario-title">${item.title}</div>
+                    <div class="scenario-text">"${item.text}"</div>
+                    <div class="options" id="scenario-options-${index}">
+                        ${item.options.map((opt, i) => `
+                            <div class="option" onclick="selectScenario(${index}, ${i})">
+                                ${opt}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div id="scenario-explanation-${index}" style="display: none; margin-top: 15px; padding: 15px; background: rgba(0,212,255,0.1); border-radius: 5px;"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectScenario(scenarioIndex, optionIndex) {
+            const optionsDiv = document.getElementById(`scenario-options-${scenarioIndex}`);
+            const options = optionsDiv.querySelectorAll('.option');
+            
+            options.forEach(opt => opt.classList.remove('selected'));
+            options[optionIndex].classList.add('selected');
+            
+            scenarioAnswers[scenarioIndex] = optionIndex;
+            
+            if (scenarioAnswers.filter(a => a !== undefined).length === scenarios.length) {
+                document.getElementById('btnValidateScenarios').disabled = false;
+            }
+        }
+
+        function validateScenarios() {
+            let score = 0;
+            scenarios.forEach((item, index) => {
+                const optionsDiv = document.getElementById(`scenario-options-${index}`);
+                const options = optionsDiv.querySelectorAll('.option');
+                const explanationDiv = document.getElementById(`scenario-explanation-${index}`);
+                
+                if (scenarioAnswers[index] === item.correct) {
+                    score += 33.33;
+                    options[scenarioAnswers[index]].classList.add('correct');
+                } else {
+                    options[scenarioAnswers[index]].classList.add('incorrect');
+                    options[item.correct].classList.add('correct');
+                }
+                
+                explanationDiv.innerHTML = `<strong>✅ Bonne réponse :</strong> ${item.explanation}`;
+                explanationDiv.style.display = 'block';
+                
+                options.forEach(opt => opt.style.pointerEvents = 'none');
+            });
+            
+            scenariosScore = Math.round(score);
+            document.getElementById('btnValidateScenarios').disabled = true;
+            
+            setTimeout(() => {
+                showResults();
+            }, 3000);
+        }
+
+        function showResults() {
+            nextSection();
+            
+            const totalScore = quizScore + scenariosScore;
+            document.getElementById('finalScore').textContent = totalScore + '/200';
+            document.getElementById('quizScoreDisplay').textContent = quizScore + '/100';
+            document.getElementById('scenariosScoreDisplay').textContent = scenariosScore + '/100';
+            
+            const messageDiv = document.getElementById('certificationMessage');
+            const codeDiv = document.getElementById('codeDisplay');
+            
+            if (totalScore >= 140) {
+                messageDiv.innerHTML = `
+                    <h3 style="color: #32cd32;">🎉 FÉLICITATIONS !</h3>
+                    <p style="font-size: 1.2em; margin: 15px 0;">Vous avez validé le module avec succès !</p>
+                `;
+                
+                const code = generateCertificationCode(totalScore);
+                document.getElementById('certificationCode').textContent = code;
+                codeDiv.style.display = 'block';
+            } else {
+                messageDiv.innerHTML = `
+                    <h3 style="color: #ffa500;">⚠️ SCORE INSUFFISANT</h3>
+                    <p style="font-size: 1.1em; margin: 15px 0;">
+                        Score minimum requis : 140/200<br>
+                        Votre score : ${totalScore}/200
+                    </p>
+                    <p>Veuillez recommencer le module pour obtenir la certification.</p>
+                `;
+            }
+        }
+
+        function generateCertificationCode(totalScore) {
+            const data = {
+                v: 1,
+                d: new Date().toISOString().split('T')[0],
+                m: 'PROTECT_02',
+                n: 'Apprenant',
+                s: totalScore,
+                q: Math.round((quizScore / 100) * 100),
+                sc: Math.round((scenariosScore / 100) * 100),
+                f: true
+            };
+            return btoa(JSON.stringify(data));
+        }
+
+        function copyCode() {
+            const code = document.getElementById('certificationCode').textContent;
+            navigator.clipboard.writeText(code);
+            alert('✅ Code copié dans le presse-papier !');
+        }
+
+        function nextSection() {
+            const sections = document.querySelectorAll('.section');
+            sections[currentSection].classList.remove('active');
+            currentSection++;
+            sections[currentSection].classList.add('active');
+            updateProgress();
+            window.scrollTo(0, 0);
+        }
+
+        function previousSection() {
+            const sections = document.querySelectorAll('.section');
+            sections[currentSection].classList.remove('active');
+            currentSection--;
+            sections[currentSection].classList.add('active');
+            updateProgress();
+            window.scrollTo(0, 0);
+        }
+
+        function updateProgress() {
+            const progress = ((currentSection + 1) / 4) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function restartModule() {
+            location.reload();
+        }
+
+        function returnToHub() {
+            window.location.href = 'index.html';
+        }
+    </script>
+
+<script src="../tts_accessibility.js?v=2026-03-11c" data-pvs-tts="1"></script>
+</body>
+</html>
+
